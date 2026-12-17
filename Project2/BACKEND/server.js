@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./db.js";
-import Employee from "./models/Employee.js";
+import Employee from "./Models/Employee.js";
 
 dotenv.config();
 
@@ -64,6 +64,67 @@ app.get("/api/employees", async (req, res) => {
     try {
 
         const employees = await Employee.find();
+
+        res.status(200).json(employees);
+
+    }
+
+    catch (error) {
+
+        res.status(500).json({
+
+            message: error.message
+
+        });
+
+    }
+
+});
+
+
+// SEARCH AND FILTER EMPLOYEES
+
+app.get("/api/employees/filter", async (req, res) => {
+
+    try {
+
+        const filter = {};
+
+        if (req.query.department) {
+            filter.department = req.query.department;
+        }
+
+        if (req.query.designation) {
+            filter.designation = req.query.designation;
+        }
+
+        if (req.query.status) {
+            filter.status = req.query.status;
+        }
+
+        if (req.query.search) {
+
+            filter.$or = [
+
+                {
+                    name: {
+                        $regex: req.query.search,
+                        $options: "i"
+                    }
+                },
+
+                {
+                    employeeId: {
+                        $regex: req.query.search,
+                        $options: "i"
+                    }
+                }
+
+            ];
+
+        }
+
+        const employees = await Employee.find(filter);
 
         res.status(200).json(employees);
 
@@ -197,67 +258,6 @@ app.delete("/api/employees/:id", async (req, res) => {
     catch (error) {
 
         res.status(400).json({
-
-            message: error.message
-
-        });
-
-    }
-
-});
-
-
-// SEARCH AND FILTER EMPLOYEES
-
-app.get("/api/employees/filter", async (req, res) => {
-
-    try {
-
-        const filter = {};
-
-        if (req.query.department) {
-            filter.department = req.query.department;
-        }
-
-        if (req.query.designation) {
-            filter.designation = req.query.designation;
-        }
-
-        if (req.query.status) {
-            filter.status = req.query.status;
-        }
-
-        if (req.query.search) {
-
-            filter.$or = [
-
-                {
-                    name: {
-                        $regex: req.query.search,
-                        $options: "i"
-                    }
-                },
-
-                {
-                    employeeId: {
-                        $regex: req.query.search,
-                        $options: "i"
-                    }
-                }
-
-            ];
-
-        }
-
-        const employees = await Employee.find(filter);
-
-        res.status(200).json(employees);
-
-    }
-
-    catch (error) {
-
-        res.status(500).json({
 
             message: error.message
 
